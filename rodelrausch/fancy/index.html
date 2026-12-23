@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Rodelrausch Fancy</title>
-<meta name="claude:search" content="3D-Reaktionsspiel im Browser: Ein Kind rast auf dem Schlitten auf drei Spuren durch einen hohen Winterwald in der Abenddämmerung. Man weicht Tannen, Felsen und Schneemännern aus, sammelt Geschenke und kauft damit Schild und Zeitlupe. Mit Laternenlicht, Polarlicht, Sonnenstrahlen, Schatten, Schneefall, Ton, Pausenmenü und drei Schwierigkeitsgraden. Endless Runner, die aufwendige Fassung von Rodelrausch.">
+<meta name="claude:search" content="3D-Reaktionsspiel im Browser: Ein Kind rast auf dem Schlitten auf drei Spuren durch einen hohen Winterwald in der Abenddämmerung. Man weicht Tannen, Felsen und Schneemännern aus, sammelt Geschenke und kauft damit Schild und Zeitlupe. Mit Laternenlicht, Polarlicht, Sonnenstrahlen, Schatten, Schneefall, Weihnachtsmusik, Pausenmenü und drei Schwierigkeitsgraden. Endless Runner, die aufwendige Fassung von Rodelrausch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,8 @@ canvas{display:block}
 #tint{background:#7fd0f0;opacity:0;transition:opacity .3s}
 #bar{position:fixed;top:72px;left:50%;width:min(260px,42vw);height:18px;transform:translateX(-50%);padding:4px;background:#2b2a5e;border-radius:9px}
 #bar i{display:block;height:10px;border-radius:5px;background:#7fd0f0}
-#snd{margin-top:14px;width:100%;background:#6a4585!important;box-shadow:none!important}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
+#snd,#mus{background:#6a4585!important;box-shadow:none!important}
 .crash{animation:in .35s .75s both}@keyframes in{from{opacity:0}}
 </style></head><body>
 <svg hidden><symbol id="i-gift" viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 9h18v13H3z"/><path fill="#dd9a1c" d="M16 9h5v13h-5z"/><path fill="#c9243f" d="M10 9h4v13h-4zM12 8C4 9 5 1 9 3c2 1 3 3 3 5 0-2 1-4 3-5 4-2 5 6-3 5z"/></symbol>
@@ -67,7 +68,7 @@ canvas{display:block}
 <div id="hud"><div>Punkte<b id="pts">0</b><div id="purse"><svg><use href="#i-gift"/></svg> <span id="purseN">0</span></div></div><div>Tempo<b id="spd">0 km/h</b></div></div>
 <div id="menu"><h1 id="ttl">Rodelrausch</h1><p id="msg">Weich aus, sammle Geschenke. Pfeiltasten, A/D oder links und rechts tippen.</p><div class="row"><button id="go">Losrodeln</button><button id="neu" hidden>Neu starten</button></div>
 <div id="set"><div><label for="tempo">Geschwindigkeit<output id="tv" for="tempo"></output></label><input id="tempo" type="range" min="50" max="200" step="10" value="100">
-<fieldset><legend>Schwierigkeitsgrad</legend><div class="seg"><input type="radio" name="dif" id="leicht"><label for="leicht">Leicht</label><input type="radio" name="dif" id="mittel" checked><label for="mittel">Mittel</label><input type="radio" name="dif" id="schwer"><label for="schwer">Schwer</label></div></fieldset><fieldset style="margin-top:14px"><legend>Grafik</legend><div class="seg"><input type="radio" name="gfx" id="auto" checked><label for="auto">Auto</label><input type="radio" name="gfx" id="max"><label for="max">Maximal</label><input type="radio" name="gfx" id="rasch"><label for="rasch">Flüssig</label></div></fieldset><button id="snd">Ton an</button></div>
+<fieldset><legend>Schwierigkeitsgrad</legend><div class="seg"><input type="radio" name="dif" id="leicht"><label for="leicht">Leicht</label><input type="radio" name="dif" id="mittel" checked><label for="mittel">Mittel</label><input type="radio" name="dif" id="schwer"><label for="schwer">Schwer</label></div></fieldset><fieldset style="margin-top:14px"><legend>Grafik</legend><div class="seg"><input type="radio" name="gfx" id="auto" checked><label for="auto">Auto</label><input type="radio" name="gfx" id="max"><label for="max">Maximal</label><input type="radio" name="gfx" id="rasch"><label for="rasch">Flüssig</label></div></fieldset><div class="two"><button id="mus">Musik an</button><button id="snd">Effekte an</button></div></div>
 <div id="shop"><h2>Shop<span><svg><use href="#i-gift"/></svg> <span id="shopN">0</span></span></h2>
 <div class="item"><svg><use href="#i-shield"/></svg><div>Schild (<span id="nS">0</span>/3)<small>Fängt einen Unfall ab</small></div><button id="buyS">25 <svg><use href="#i-gift"/></svg></button></div>
 <div class="item"><svg><use href="#i-slow"/></svg><div>Zeitlupe (<span id="nT">0</span>/3)<small>5 Sekunden halbes Tempo</small></div><button id="buyT">15 <svg><use href="#i-gift"/></svg></button></div></div></div></div>
@@ -231,7 +232,7 @@ $('tempo').addEventListener('input',e=>{const n=e.target.value/100;if(paused){v*
 for(const k of ORD)$(k).addEventListener('change',()=>{if(paused)v*=DIF[k].m/DIF[dif].m;dif=k;if(paused)changed=true;else if(!over)intro();keep()});
 $('pause').addEventListener('click',pause);$('neu').addEventListener('click',fresh);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const move=n=>{if(on&&!paused)lane=Math.max(-1,Math.min(1,lane+n))};
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')move(-1);else if(k==='arrowright'||k==='d')move(1);else if(k==='1')use('S');else if(k==='2')use('T');else if(k==='p'||k==='escape')paused?start():pause();else if((k==='enter'||k===' '&&e.target.tagName!=='INPUT')&&(!on||paused)&&e.target.tagName!=='BUTTON'){e.preventDefault();start()}});
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')move(-1);else if(k==='arrowright'||k==='d')move(1);else if(k==='m')music();else if(k==='1')use('S');else if(k==='2')use('T');else if(k==='p'||k==='escape')paused?start():pause();else if((k==='enter'||k===' '&&e.target.tagName!=='INPUT')&&(!on||paused)&&e.target.tagName!=='BUTTON'){e.preventDefault();start()}});
 cv.addEventListener('pointerdown',e=>move(e.clientX<innerWidth/2?-1:1));$('go').addEventListener('click',start);
 const step=dt=>{const rd=dt;for(const b of bits){b.t-=dt;b.vy+=900*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}bits=bits.filter(b=>b.t>0);
 if(on){safe-=dt;if(slow>0){slow-=dt;dt*=.5;if(slow<=0)shop()}const m=sp*DIF[dif].m;v=Math.min(60*m,v+dt*.6*m);dist+=v*dt;x+=(lane-x)*Math.min(1,rd*18);next-=v*dt;if(next<=0){free();next=space()}
@@ -320,9 +321,34 @@ if(!on&&over){const k=Math.min(1,(performance.now()-over)/950);kid.position.set(
 else{kid.position.set(x*LANE,on&&!calm?Math.abs(Math.sin(time*19))*.05:0,0);kid.rotation.set(0,(x-lane)*.45,(x-lane)*.3)}
 $('menu').classList.toggle('crash',!on&&over>0);
 sc.forEach((o,i)=>{o.rotation.y=calm?.1:Math.sin(time*(on?17:5)-i*.9)*.28+(i?0:.25);o.rotation.x=calm?.1:Math.cos(time*11-i)*.12});
-if(on){bell-=dt;if(bell<=0){bell=slow>0?.44:.24;const a=beat++%4;tone(3100,a?.018:.04,.12,0,'sine');tone(4370,a?.012:.026,.1,0,'sine')}}};
-const lab=()=>$('snd').textContent=mute?'Ton aus':'Ton an';lab();$('snd').addEventListener('click',()=>{mute=!mute;lab();if(A)A.out.gain.value=mute?0:.8;try{localStorage.rodelFMute=mute?1:0}catch{}});
-for(const e of['pointerdown','keydown'])addEventListener(e,audio);
+if(on&&quiet){bell-=dt;if(bell<=0){bell=slow>0?.44:.24;const a=beat++%4;tone(3100,a?.018:.04,.12,0,'sine');tone(4370,a?.012:.026,.1,0,'sine')}}};
+const lab=()=>$('snd').textContent=mute?'Effekte aus':'Effekte an';lab();$('snd').addEventListener('click',()=>{mute=!mute;lab();if(A)A.out.gain.value=mute?0:.8;try{localStorage.rodelFMute=mute?1:0}catch{}});
+for(const e of['pointerdown','keydown'])addEventListener(e,audio);document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():A.resume()});
+// Weihnachtsmusik: gemeinfreie Lieder, live erzeugt. Noten als Ton/Schlaege, Akkorde je n Schlaege, up = Auftakt
+const JB='E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 ',SONGS=[
+{b:184,n:4,up:0,m:'G4 E5 D5 C5 G4/3 G4/.5 G4/.5 G4 E5 D5 C5 A4/4 A4 F5 E5 D5 B4/4 G5 G5 F5 D5 E5/4 G4 E5 D5 C5 G4/4 G4 E5 D5 C5 A4/3 A4 A4 F5 E5 D5 G5 G5 G5 G5 A5 G5 F5 D5 C5/2 G5/2 '+JB+'E5 D5 D5 E5 D5/2 G5/2 '+JB+'G5 G5 F5 D5 C5/4',c:'C C C F F G G C C C C F F G G C C C C C F C D G C C C C F C G C'},
+{b:168,n:3,up:1,m:('D5 G5 G5/.5 A5/.5 G5/.5 F#5/.5 E5 E5 E5 A5 A5/.5 B5/.5 A5/.5 G5/.5 F#5 D5 D5 B5 B5/.5 C6/.5 B5/.5 A5/.5 G5 E5 D5/.5 D5/.5 E5 A5 F#5 G5/2 '+'D5 G5 G5 G5 F#5/2 F#5 G5 F#5 E5 D5/2 A5 B5 A5 G5 D6 D5 D5/.5 D5/.5 E5 A5 F#5 G5/2 ').repeat(2),c:'G C A D B Em C G G D A D G D C G G C A D B Em C G G D A D G D C G'},
+{b:176,n:2,up:0,m:'G5/1.5 F5/.5 E5 D5 C5 D5 E5 C5 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5 B4 C5/2 '.repeat(2)+'D5/1.5 E5/.5 F5 D5 E5/1.5 F5/.5 G5 D5 E5/.5 F#5/.5 G5 A5/.5 B5/.5 C6 B5 A5 G5/2 G5/1.5 F5/.5 E5 D5 C5 D5 E5 C5 A5/.5 A5/.5 A5/.5 A5/.5 G5/1.5 F5/.5 E5 D5 C5/2',c:'C C C C G C G C C C C C G C G C G G C G C G D G C C C C F C G C'}];
+const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11},hz=n=>440*Math.pow(2,(n-69)/12);
+// Lied in einzelne Klaenge zerlegen: [Zeit in Sekunden, Art, Tonhoehe]
+const score=q=>{const z=60/q.b,ev=[];let t=0;for(const w of q.m.trim().split(/ +/)){const[a,l]=w.split('/'),d=+(l||1);ev.push([t*z,'bell',NOTE[a.slice(0,-1)]+12*(+a.slice(-1)+1),d*z]);t+=d}
+q.c.split(' ').forEach((c,i)=>{const m=c.endsWith('m'),b=NOTE[m?c.slice(0,-1):c],a=(q.up+i*q.n)*z,R=b>7?b+36:b+48;ev.push([a,'bass',R]);for(let k=1;k<q.n;k++)for(const h of[0,m?3:4,7])ev.push([a+k*z,'harp',b+(b>7?48:60)+h])});
+for(let k=0;k<t*2;k++)ev.push([k*z/2,'jing',k%2]);return{ev:ev.sort((a,b)=>a[0]-b[0]),len:t*z}};
+const voice=(A,out,nz,at,[,k,n,d])=>{const p=(ty,f,vol,len)=>{const o=A.createOscillator(),e=A.createGain();o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(vol,at+.006);e.gain.exponentialRampToValueAtTime(.0004,at+len);o.connect(e).connect(out);o.start(at);o.stop(at+len)};
+if(k==='bell'){const f=hz(n),l=Math.max(.7,d*1.5);p('sine',f,.26,l);p('triangle',f,.09,l*.6);p('sine',f*2,.08,l*.6);p('sine',f*4.01,.035,.25)}
+else if(k==='bass')p('triangle',hz(n),.24,.5);else if(k==='harp')p('triangle',hz(n),.045,.28);
+else{const q=A.createBufferSource(),f=A.createBiquadFilter(),e=A.createGain(),l=n?.06:.1;q.buffer=nz;f.type='highpass';f.frequency.value=7000;e.gain.setValueAtTime(n?.035:.075,at);e.gain.exponentialRampToValueAtTime(.0005,at+l);q.connect(f).connect(e).connect(out);q.start(at,Math.random()*.5);q.stop(at+l)}};
+const rig=A=>{const out=A.createGain(),cp=A.createDynamicsCompressor(),dl=A.createDelay(1),fb=A.createGain(),wet=A.createGain(),nz=A.createBuffer(1,A.sampleRate,A.sampleRate),d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;dl.delayTime.value=.19;fb.gain.value=.3;wet.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(cp);cp.connect(A.destination);return{out,nz}};
+let AC=null,rg,song=0,cur=null,pos=0,t0=0,quiet=false;try{quiet=localStorage.rodelFMusik==='aus'}catch{}
+const vol=()=>{if(AC)rg.out.gain.setTargetAtTime(quiet?0:paused?.16:.48,AC.currentTime,.08)};
+const feed=()=>{if(!AC||AC.state!=='running'||quiet)return;const lim=AC.currentTime+.6;for(;;){if(!cur){cur=score(SONGS[song]);pos=0;t0=Math.max(AC.currentTime+.08,t0)}
+if(pos>=cur.ev.length){t0+=cur.len+.9;song=(song+1)%SONGS.length;cur=null;if(t0>lim)return;continue}const e=cur.ev[pos];if(t0+e[0]>lim)return;if(t0+e[0]>=AC.currentTime)voice(AC,rg.out,rg.nz,t0+e[0],e);pos++}};
+const wake=()=>{if(quiet)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();rg=rig(AC);rg.out.gain.value=.48;setInterval(()=>{vol();feed()},120)}catch{AC=null;return}if(AC.state!=='running'&&!document.hidden)AC.resume()};
+const mlab=()=>$('mus').textContent=quiet?'Musik aus':'Musik an';
+// Aus: Musik haelt an der Stelle an und laeuft beim Einschalten dort weiter
+const music=()=>{quiet=!quiet;try{localStorage.rodelFMusik=quiet?'aus':'an'}catch{}mlab();if(quiet)AC?.suspend();else wake()};
+mlab();$('mus').addEventListener('click',music);for(const e of['pointerup','keydown'])addEventListener(e,e2=>{if(e2.key!=='m'&&e2.target!==$('mus'))wake()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else wake()});
 let sdt=.016;const loop=t=>{const ms=t-last;last=t;watch(ms);sdt+=(Math.min(.04,ms/1000||0)-sdt)*.25;const dt=fdt=sdt;
 if(hold>0&&!paused)hold-=dt;else if(!paused){step(dt);fx(dt)}const c=hold>0&&!paused?String(Math.ceil(hold*2)):'';if($('cnt').textContent!==c)$('cnt').textContent=c;
 if(wind){const q=on&&!paused&&hold<=0;wind.gain.setTargetAtTime(q?.05+Math.min(1,v/85)*.2:.015,A.currentTime,.1);wf.frequency.setTargetAtTime(300+v*(slow>0?5:12),A.currentTime,.1)}

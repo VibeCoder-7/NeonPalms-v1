@@ -8,6 +8,6 @@ Schlittenfahrt durch den Winterwald in 2D, mit Weihnachtsmusik. Läuft auch auf 
 
 ## [▶ Rodelrausch Fancy spielen](https://vibecoder-7.github.io/NeonPalms-v1/rodelrausch/fancy/)
 
-Dasselbe Spielprinzip in 3D mit Licht, Schatten und Filmeffekten. Falls es ruckelt: im Menü unter „Grafik“ auf „Flüssig“ stellen.
+Dasselbe Spielprinzip in 3D mit Licht, Schatten, Filmeffekten und Weihnachtsmusik. Falls es ruckelt: im Menü unter „Grafik“ auf „Flüssig“ stellen.
 
 ## [▶ Neon Palms spielen](https://vibecoder-7.github.io/NeonPalms-v1/)
