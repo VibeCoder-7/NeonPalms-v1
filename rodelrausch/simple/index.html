@@ -207,7 +207,6 @@ g.restore();$('pts').textContent=pts();$('spd').textContent=(on?Math.round(v*(sl
 // Weihnachtsmusik: gemeinfreie Lieder, live erzeugt. Noten als Ton/Schlaege, Akkorde je n Schlaege, up = Auftakt
 const JB='E5 E5 E5/2 E5 E5 E5/2 E5 G5 C5/1.5 D5/.5 E5/4 F5 F5 F5/1.5 F5/.5 F5 E5 E5 E5/.5 E5/.5 ',SONGS=[
 {b:184,n:4,up:0,m:'G4 E5 D5 C5 G4/3 G4/.5 G4/.5 G4 E5 D5 C5 A4/4 A4 F5 E5 D5 B4/4 G5 G5 F5 D5 E5/4 G4 E5 D5 C5 G4/4 G4 E5 D5 C5 A4/3 A4 A4 F5 E5 D5 G5 G5 G5 G5 A5 G5 F5 D5 C5/2 G5/2 '+JB+'E5 D5 D5 E5 D5/2 G5/2 '+JB+'G5 G5 F5 D5 C5/4',c:'C C C F F G G C C C C F F G G C C C C C F C D G C C C C F C G C'},
-{b:168,n:3,up:1,m:('D5 G5 G5/.5 A5/.5 G5/.5 F#5/.5 E5 E5 E5 A5 A5/.5 B5/.5 A5/.5 G5/.5 F#5 D5 D5 B5 B5/.5 C6/.5 B5/.5 A5/.5 G5 E5 D5/.5 D5/.5 E5 A5 F#5 G5/2 '+'D5 G5 G5 G5 F#5/2 F#5 G5 F#5 E5 D5/2 A5 B5 A5 G5 D6 D5 D5/.5 D5/.5 E5 A5 F#5 G5/2 ').repeat(2),c:'G C A D B Em C G G D A D G D C G G C A D B Em C G G D A D G D C G'},
 {b:176,n:2,up:0,m:'G5/1.5 F5/.5 E5 D5 C5 D5 E5 C5 D5/.5 E5/.5 F5/.5 D5/.5 E5/1.5 D5/.5 C5 B4 C5/2 '.repeat(2)+'D5/1.5 E5/.5 F5 D5 E5/1.5 F5/.5 G5 D5 E5/.5 F#5/.5 G5 A5/.5 B5/.5 C6 B5 A5 G5/2 G5/1.5 F5/.5 E5 D5 C5 D5 E5 C5 A5/.5 A5/.5 A5/.5 A5/.5 G5/1.5 F5/.5 E5 D5 C5/2',c:'C C C C G C G C C C C C G C G C G G C G C G D G C C C C F C G C'}];
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11},hz=n=>440*Math.pow(2,(n-69)/12);
 // Lied in einzelne Klaenge zerlegen: [Zeit in Sekunden, Art, Tonhoehe]
