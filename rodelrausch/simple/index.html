@@ -45,7 +45,8 @@ svg{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
 #set{display:grid;gap:22px}
 #set button{font-size:18px;padding:12px 14px;border-radius:11px;box-shadow:0 4px 0 #861530;min-width:84px;min-height:46px;white-space:nowrap}
 #set button:disabled{background:#6a4585;box-shadow:none;color:#d5c9e6;cursor:default}
-#set #mus{margin-top:14px;width:100%;background:#6a4585;box-shadow:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
+#set .two button{background:#6a4585;box-shadow:none}
 #shop h2{display:flex;justify-content:space-between;font:inherit;margin:0 0 6px}#shop h2 span{color:#ffc93c}
 .item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;line-height:1.25}
 .item>svg{width:38px;height:38px}.item small{display:block;font-size:14px;color:#d5daf7}
@@ -60,7 +61,7 @@ svg{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
 <div id="hud"><div>Punkte<b id="pts">0</b><div id="purse"><svg><use href="#i-gift"/></svg> <span id="purseN">0</span></div></div><div>Tempo<b id="spd">0 km/h</b></div></div>
 <div id="menu"><h1 id="ttl">Rodelrausch</h1><p id="msg">Weich aus, sammle Geschenke. Pfeiltasten, A/D oder links und rechts tippen.</p><div class="row"><button id="go">Losrodeln</button><button id="neu" hidden>Neu starten</button></div>
 <div id="set"><div><label for="tempo">Geschwindigkeit<output id="tv" for="tempo"></output></label><input id="tempo" type="range" min="50" max="200" step="10" value="100">
-<fieldset><legend>Schwierigkeitsgrad</legend><div class="seg"><input type="radio" name="dif" id="leicht"><label for="leicht">Leicht</label><input type="radio" name="dif" id="mittel" checked><label for="mittel">Mittel</label><input type="radio" name="dif" id="schwer"><label for="schwer">Schwer</label></div></fieldset><button id="mus">Musik an</button></div>
+<fieldset><legend>Schwierigkeitsgrad</legend><div class="seg"><input type="radio" name="dif" id="leicht"><label for="leicht">Leicht</label><input type="radio" name="dif" id="mittel" checked><label for="mittel">Mittel</label><input type="radio" name="dif" id="schwer"><label for="schwer">Schwer</label></div></fieldset><div class="two"><button id="mus">Musik an</button><button id="snd">Effekte an</button></div></div>
 <div id="shop"><h2>Shop<span><svg><use href="#i-gift"/></svg> <span id="shopN">0</span></span></h2>
 <div class="item"><svg><use href="#i-shield"/></svg><div>Schild (<span id="nS">0</span>/3)<small>Fängt einen Unfall ab</small></div><button id="buyS">25 <svg><use href="#i-gift"/></svg></button></div>
 <div class="item"><svg><use href="#i-slow"/></svg><div>Zeitlupe (<span id="nT">0</span>/3)<small>5 Sekunden halbes Tempo</small></div><button id="buyT">15 <svg><use href="#i-gift"/></svg></button></div></div></div></div>
@@ -116,12 +117,36 @@ ell('#8d93cf',.12,0,.42,.07);rect('#4a2f3c',-.06,-.2,.12,.2);for(let i=0;i<n;i++
 // Einfliegen: Baeume schweben ueber 60 m Strecke von oben und aussen ein und landen sanft bei Tiefe f
 const FLY=60,put=(k,l,d,z=1,h=z,f=0)=>{let up=0,al=1;if(f&&!calm){const e=Math.max(0,Math.min(1,(f+FLY-d)/FLY));if(!e)return;up=Math.pow(1-e,2.2)*5;al=Math.min(1,e*3);l+=Math.sign(l)*up*.5}
 const[a,b,q]=pr(l,d),s=q*z;if(a+s*1.6<0||a-s*1.6>W)return;if(spr[k]){const t=q*h*1.6,c=spr[k][t>150?0:1],y=up>.02?.9:1;g.globalAlpha=al*Math.min(1,(FAR-d)/10);g.drawImage(c,0,0,c.width,c.height*y,a-s*.6,b-t*.925-up*q,s*1.28,t*y);g.globalAlpha=1;return}g.save();g.globalAlpha=al*Math.min(1,(FAR-d)/18);g.translate(a,b-up*q);g.scale(s,s);art[k]();g.restore()};
-const sled=t=>{const[a,b,s]=pr(x,0);g.save();g.translate(a,b+(on&&!calm?Math.sin(t/45)*2:0));g.scale(s,s);g.rotate((lane-x)*.25);
-ell('#8d93cf',.05,.02,.38,.07);rect('#7a3f2b',-.27,-.08,.05,.1);rect('#7a3f2b',.22,-.08,.05,.1);rect('#d98a4b',-.31,-.15,.62,.09);
+// Effekte: eigener Tonausgang, damit sie auch ohne Musik laufen
+let A=null,mute=false;try{mute=localStorage.rodelEffekte==='aus'}catch{}
+const audio=()=>{if(A){if(!document.hidden&&A.state!=='running')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)();const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.nz=b;A.out=A.createGain();A.out.gain.value=mute?0:.8;const c=A.createDynamicsCompressor();A.out.connect(c);c.connect(A.destination)}catch{A=null}};
+const env=(n,v,len,at=0)=>{const g=A.createGain(),t=A.currentTime+at;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+len);n.connect(g).connect(A.out);n.start(t);n.stop(t+len)};
+const tone=(f,v,len,at,ty='triangle')=>{if(!A)return;const o=A.createOscillator();o.type=ty;o.frequency.value=f;env(o,v,len,at)};
+const hiss=(f,v,len)=>{if(!A)return;const s=A.createBufferSource(),q=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=A.nz;q.type='lowpass';q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(q).connect(g).connect(A.out);s.start();s.stop(t+len)};
+// Gleitender Ton fuer Aufprall und Pfiff
+const slide=(f1,f2,v,len,at=0,ty='sine')=>{if(!A)return;const o=A.createOscillator(),t=A.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);env(o,v,len,at)};
+// Geschenke kurz hintereinander klingen immer hoeher. Beim Crash wird die Musik kurz leise
+let combo=0,lastG=-9,duck=0;const STEP=[0,2,4,7,9,12,14,16];
+const sfx={gift(){combo=performance.now()/1000-lastG<2.2?Math.min(7,combo+1):0;lastG=performance.now()/1000;const f=784*Math.pow(2,STEP[combo]/12);tone(f,.42,.22);tone(f*1.26,.38,.24,.06);tone(f*1.5,.38,.3,.12);tone(f*2,.34,.55,.18);tone(f*4,.1,.5,.2,'sine');duck=performance.now()+260},
+crash(){duck=performance.now()+1700;slide(190,36,1,.4);hiss(6000,.7,.1);hiss(1100,1.1,.9);slide(1050,210,.2,.6,.05);[.26,.46,.62].forEach((t,i)=>slide(150-i*20,45,.55-i*.14,.16,t));[2093,1760,2349,1568,1319].forEach((f,i)=>tone(f,.13,.3,.16+i*.1))},
+shield(){duck=performance.now()+500;hiss(5200,.8,.35);slide(320,90,.6,.25);[1568,2093,2637,3136].forEach((f,i)=>tone(f,.2,.45,.03+i*.05,'sine'))},
+move(n){hiss(3000,.34,.18);slide(n>0?300:380,n>0?520:640,.1,.13,0,'triangle')}};
+for(const e of['pointerdown','keydown'])addEventListener(e,audio);document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():A.resume()});
+// Schwung: Schal, Bommel, Neigung und Huepfer als kleine Federn
+let cheer=0,hop=0,roll=0,rollV=0,pomA=0,pomV=0,was=0,side=1,clock=0;const NS=8,ang=new Float32Array(NS).fill(1.2),angV=new Float32Array(NS);
+const anim=dt=>{clock+=dt;if(lane!==was){if(on){const n=Math.sign(lane-was);sfx.move(n);if(!calm){side=-n;hop=1;pomV-=n*9;rollV+=n*2;for(let i=0;i<NS;i++)angV[i]-=n*(5+i*1.2);const[a,b,q]=pr(x,0);for(let i=0;i<9;i++)bits.push({x:a-n*q*.25,y:b,vx:-n*rn(.4,2.4)*q,vy:-rn(.5,1.8)*q,r:rn(.03,.08)*q,t:rn(.25,.5),c:i%2?'#fff':'#c3c8ef'})}}was=lane}
+hop=Math.max(0,hop-dt*3.6);cheer=Math.max(0,cheer-dt*3.6);if(calm){roll=(lane-x)*.25;return}
+const h=dt/3;for(let k=0;k<3;k++){rollV+=(((lane-x)*.3-roll)*200-rollV*10)*h;roll+=rollV*h;pomV+=(-pomA*230-pomV*7)*h;pomA+=pomV*h;
+for(let i=0;i<NS;i++){const w=(i?ang[i-1]*.96:side*1.25)+Math.sin(clock*(on?15:5)-i*.95)*(on?.2:.13);angV[i]+=((w-ang[i])*(150-i*7)-angV[i]*(9-i*.4))*h;ang[i]=Math.max(-2.2,Math.min(2.2,ang[i]+angV[i]*h))}}};
+const scarf=()=>{let X=side*.05,Y=-.6;const P=[[X,Y]];for(let i=0;i<NS;i++){X+=Math.sin(ang[i])*.068;Y+=Math.cos(ang[i])*.068;P.push([X,Y])}g.lineCap='round';
+for(let i=0;i<NS;i++){g.strokeStyle=i%2?'#ff8a2a':'#ffc93c';g.lineWidth=.105-i*.003;g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[i+1]);g.stroke()}
+g.strokeStyle='#ffc93c';g.lineWidth=.024;const e=ang[NS-1];for(const q of[-.035,0,.035]){const a=X+Math.cos(e)*q,b=Y-Math.sin(e)*q;g.beginPath();g.moveTo(a,b);g.lineTo(a+Math.sin(e)*.09,b+Math.cos(e)*.09);g.stroke()}};
+const sled=t=>{const[a,b,s]=pr(x,0);g.save();g.translate(a,b+(on&&!calm?Math.sin(t/45)*2:0));g.scale(s,s);const j=Math.sin((1-hop)*Math.PI)*(hop>0?1:0),c=Math.sin(cheer*Math.PI),q=1+j*.09+c*.07;ell('#8d93cf',.05,.02,.38*(1-j*.25),.07*(1-j*.25));g.translate(0,-j*.2-c*.1);g.rotate(roll);g.scale(2-q,q);
+rect('#7a3f2b',-.27,-.08,.05,.1);rect('#7a3f2b',.22,-.08,.05,.1);rect('#d98a4b',-.31,-.15,.62,.09);
 rect('#2b2a5e',-.2,-.24,.16,.1);rect('#2b2a5e',.04,-.24,.16,.1);
 g.fillStyle='#c9243f';g.beginPath();g.roundRect(-.21,-.62,.42,.42,.14);g.fill();g.fillStyle='#9c1a35';g.beginPath();g.roundRect(.05,-.62,.16,.42,.1);g.fill();
-ell('#ffc93c',0,-.6,.2,.06);poly('#ffc93c',.08,-.6,.42+(calm?0:Math.sin(t/60)*.05),-.7,.4,-.56,.1,-.54);
-ell('#1f6b62',0,-.77,.17,.18);ell('#fff',0,-.98,.065,.065);rect('#fff',-.17,-.74,.34,.07);g.restore()};
+ell('#ffc93c',0,-.6,.2,.06);
+ell('#1f6b62',0,-.77,.17,.18);ell('#fff',Math.sin(pomA)*.09,-.92-Math.cos(pomA)*.07,.07,.07);rect('#fff',-.17,-.74,.34,.07);scarf();g.restore()};
 const space=()=>v*Math.max(DIF[dif].b,DIF[dif].a-dist/7000);
 const free=(D=FAR)=>{const q=DIF[dif],r=[-1,0,1].sort(()=>Math.random()-.5),n=Math.random()<Math.min(q.e,q.c+dist/2500)?2:1,k=['tree','rock','man'];
 for(let i=0;i<n;i++)obs.push({k:k[Math.random()*3|0],l:r[i],d:D,f:112});if(Math.random()<q.f)obs.push({k:'gift',l:r[2],d:D})};
@@ -135,7 +160,7 @@ for(const k of['S','T']){$('n'+k).textContent=bag[k];$('u'+k).textContent=bag[k]
 const buy=k=>{if(bag.g>=COST[k]&&bag[k]<CAP){bag.g-=COST[k];bag[k]++;shop()}};
 const use=k=>{if(!on||paused||hold>0||!bag[k]||(k==='S'?shield:slow>0))return;bag[k]--;if(k==='S')shield=true;else slow=5;shop()};
 for(const k of['S','T']){$('buy'+k).addEventListener('click',()=>buy(k));$('use'+k).addEventListener('click',e=>{use(k);e.currentTarget.blur()})}
-const burst=(n,c)=>{if(calm)return;const[a,b,q]=pr(x,0);for(let i=0;i<n;i++)bits.push({x:a,y:b-q*.4,vx:rn(-1,1)*q*2.6,vy:-rn(.4,2.6)*q,r:rn(.04,.12)*q,t:rn(.4,.8),c:c[i%c.length]})};
+const burst=(n,c)=>{if(n===8){sfx.gift();cheer=calm?0:1}else n===24?sfx.shield():sfx.crash();if(calm)return;const[a,b,q]=pr(x,0);for(let i=0;i<n;i++)bits.push({x:a,y:b-q*.4,vx:rn(-1,1)*q*2.6,vy:-rn(.4,2.6)*q,r:rn(.04,.12)*q,t:rn(.4,.8),c:c[i%c.length]})};
 const ui=(t,m,b,open=true)=>{$('ttl').textContent=t;$('msg').textContent=m;$('go').textContent=b;$('neu').hidden=!paused;$('menu').hidden=!open;$('pause').hidden=open;shop()};
 const intro=()=>{const b=rec(dif);ui('Rodelrausch',HELP+(b?` Dein Rekord (${DIF[dif].n}): ${b}.`:''),'Losrodeln')};
 const fresh=()=>{on=true;paused=false;changed=false;hold=0;lane=x=dist=gifts=0;low=dif;if(shield)bag.S++;shield=false;slow=safe=0;bits=[];v=36*sp*DIF[dif].m;refill();ui('','','',false);document.activeElement?.blur()};
@@ -195,15 +220,16 @@ else if(k==='bass')p('triangle',hz(n),.24,.5);else if(k==='harp')p('triangle',hz
 else{const q=A.createBufferSource(),f=A.createBiquadFilter(),e=A.createGain(),l=n?.06:.1;q.buffer=nz;f.type='highpass';f.frequency.value=7000;e.gain.setValueAtTime(n?.035:.075,at);e.gain.exponentialRampToValueAtTime(.0005,at+l);q.connect(f).connect(e).connect(out);q.start(at,Math.random()*.5);q.stop(at+l)}};
 const rig=A=>{const out=A.createGain(),cp=A.createDynamicsCompressor(),dl=A.createDelay(1),fb=A.createGain(),wet=A.createGain(),nz=A.createBuffer(1,A.sampleRate,A.sampleRate),d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;dl.delayTime.value=.19;fb.gain.value=.3;wet.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(cp);cp.connect(A.destination);return{out,nz}};
 let AC=null,rg,song=0,cur=null,pos=0,t0=0,quiet=false;try{quiet=localStorage.rodelMusik==='aus'}catch{}
-const vol=()=>{if(AC)rg.out.gain.setTargetAtTime(quiet?0:paused?.2:.6,AC.currentTime,.08)};
+const vol=()=>{if(AC)rg.out.gain.setTargetAtTime(quiet?0:paused?.2:performance.now()<duck?.16:.6,AC.currentTime,.08)};
 const feed=()=>{if(!AC||AC.state!=='running'||quiet)return;const lim=AC.currentTime+.6;for(;;){if(!cur){cur=score(SONGS[song]);pos=0;t0=Math.max(AC.currentTime+.08,t0)}
 if(pos>=cur.ev.length){t0+=cur.len+.9;song=(song+1)%SONGS.length;cur=null;if(t0>lim)return;continue}const e=cur.ev[pos];if(t0+e[0]>lim)return;if(t0+e[0]>=AC.currentTime)voice(AC,rg.out,rg.nz,t0+e[0],e);pos++}};
 const wake=()=>{if(quiet)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();rg=rig(AC);rg.out.gain.value=.6;setInterval(()=>{vol();feed()},120)}catch{AC=null;return}if(AC.state!=='running'&&!document.hidden)AC.resume()};
 const mlab=()=>$('mus').textContent=quiet?'Musik aus':'Musik an';
 // Aus: Musik haelt an der Stelle an und laeuft beim Einschalten dort weiter
 const music=()=>{quiet=!quiet;try{localStorage.rodelMusik=quiet?'aus':'an'}catch{}mlab();if(quiet)AC?.suspend();else wake()};
+const slab=()=>$('snd').textContent=mute?'Effekte aus':'Effekte an';slab();$('snd').addEventListener('click',()=>{mute=!mute;slab();if(A)A.out.gain.value=mute?0:.8;try{localStorage.rodelEffekte=mute?'aus':'an'}catch{}});
 mlab();$('mus').addEventListener('click',music);for(const e of['pointerup','keydown'])addEventListener(e,e2=>{if(e2.key!=='m'&&e2.target!==$('mus'))wake()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)AC?.suspend();else wake()});
-const loop=t=>{{const dt=Math.min(.04,(t-last)/1000||0);if(hold>0&&!paused)hold-=dt;else if(!paused)step(dt);const c=hold>0&&!paused?String(Math.ceil(hold*2)):'';if($('cnt').textContent!==c)$('cnt').textContent=c}last=t;draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+const loop=t=>{{const dt=Math.min(.04,(t-last)/1000||0);if(hold>0&&!paused)hold-=dt;else if(!paused){step(dt);anim(dt)}const c=hold>0&&!paused?String(Math.ceil(hold*2)):'';if($('cnt').textContent!==c)$('cnt').textContent=c}last=t;draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
 show();intro();
 }</script></body></html>
